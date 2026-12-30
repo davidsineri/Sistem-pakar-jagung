@@ -1,0 +1,8 @@
+{
+  "name": "Sistem Pakar Bibit Jagung",
+  "description": "Aplikasi sistem pakar rekomendasi bibit jagung berbasis kondisi lahan menggunakan metode Forward Chaining dan Certainty Factor dengan riwayat diagnosa tersimpan.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

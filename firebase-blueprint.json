@@ -1,0 +1,129 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private profile data for an authenticated user of Sistem Pakar Bibit Jagung.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth UID matching the document ID.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "User display name shown in greetings.",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "Verified user email address (PII, owner-only).",
+          "maxLength": 150
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when profile was first created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when profile was last updated."
+        }
+      },
+      "required": ["uid", "displayName", "createdAt", "updatedAt"]
+    },
+    "DiagnosisRecord": {
+      "title": "DiagnosisRecord",
+      "description": "Saved expert system corn seed recommendation record owned by a single user.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the record owner.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "lahanName": {
+          "type": "string",
+          "description": "Label or name of the farmland plot.",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "topVarietyId": {
+          "type": "string",
+          "description": "Identifier slug of the top recommended corn seed variety.",
+          "minLength": 1,
+          "maxLength": 60,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "topVarietyName": {
+          "type": "string",
+          "description": "Display name of the top recommended corn seed variety.",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "topCategory": {
+          "type": "string",
+          "description": "Category of the recommended corn variety.",
+          "enum": ["Hibrida", "Manis", "Pulut", "Komposit"]
+        },
+        "confidenceScore": {
+          "type": "number",
+          "description": "Certainty Factor match percentage from 0 to 100."
+        },
+        "inputSummary": {
+          "type": "object",
+          "description": "Map of selected land condition values."
+        },
+        "selectedGejala": {
+          "type": "array",
+          "description": "Bounded list of selected condition codes (G01-G22)."
+        },
+        "notes": {
+          "type": "string",
+          "description": "Optional user notes about the farmland or season.",
+          "maxLength": 500
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when diagnosis was saved."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when diagnosis was last updated."
+        }
+      },
+      "required": [
+        "ownerId",
+        "lahanName",
+        "topVarietyId",
+        "topVarietyName",
+        "topCategory",
+        "confidenceScore",
+        "inputSummary",
+        "selectedGejala",
+        "notes",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Owner-only user profile documents containing PII (email)."
+    },
+    "/diagnoses/{diagnosisId}": {
+      "schema": { "$ref": "#/entities/DiagnosisRecord" },
+      "description": "User-owned corn seed expert system diagnosis history."
+    }
+  }
+}
