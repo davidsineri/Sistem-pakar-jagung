@@ -101,13 +101,25 @@ function MainApp() {
       await signInWithPopup(auth, googleProvider);
       setRoute('beranda');
     } catch (err) {
+      const code =
+        typeof err === 'object' && err !== null && 'code' in err
+          ? String((err as { code?: unknown }).code ?? '')
+          : '';
       const message = err instanceof Error ? err.message : '';
-      if (message.includes('popup-closed-by-user')) {
+      if (code === 'auth/popup-closed-by-user' || message.includes('popup-closed-by-user')) {
         setAuthError('Jendela masuk Google ditutup sebelum selesai. Silakan coba lagi.');
-      } else if (message.includes('popup-blocked')) {
+      } else if (code === 'auth/popup-blocked' || message.includes('popup-blocked')) {
         setAuthError('Browser memblokir jendela pop-up. Izinkan pop-up untuk masuk dengan Google.');
+      } else if (code === 'auth/unauthorized-domain' || message.includes('unauthorized-domain')) {
+        setAuthError(
+          `Domain "${window.location.hostname}" belum diizinkan di Firebase Authentication. Tambahkan domain ini di Firebase Console → Authentication → Settings → Authorized domains.`
+        );
+      } else if (code === 'auth/operation-not-allowed' || message.includes('operation-not-allowed')) {
+        setAuthError('Provider login Google belum diaktifkan di Firebase Console.');
       } else {
-        setAuthError('Tidak dapat masuk dengan Google saat ini. Silakan coba beberapa saat lagi.');
+        setAuthError(
+          `Tidak dapat masuk dengan Google saat ini${code ? ` (${code})` : ''}. Silakan coba beberapa saat lagi.`
+        );
       }
     } finally {
       setAuthLoading(false);
